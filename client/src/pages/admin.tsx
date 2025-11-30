@@ -4,8 +4,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Search, Users, FileText, TrendingUp, UserCheck } from "lucide-react";
+import { Search, Users, FileText, TrendingUp, UserCheck, Power, MoreHorizontal } from "lucide-react";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Switch } from "@/components/ui/switch";
+import { useState } from "react";
 
 const data = [
   { name: "Jan", total: 120 },
@@ -16,7 +24,7 @@ const data = [
   { name: "Jun", total: 600 },
 ];
 
-const users = [
+const INITIAL_USERS = [
   { id: 1, name: "Alice Johnson", email: "alice@example.com", status: "Active", plan: "Pro" },
   { id: 2, name: "Bob Smith", email: "bob@example.com", status: "Inactive", plan: "Free" },
   { id: 3, name: "Charlie Brown", email: "charlie@example.com", status: "Active", plan: "Pro" },
@@ -24,7 +32,25 @@ const users = [
   { id: 5, name: "Evan Wright", email: "evan@example.com", status: "Suspended", plan: "Free" },
 ];
 
+const TEMPLATES = [
+  { id: "modern", name: "Modern Professional", status: true, uses: 1234 },
+  { id: "minimal", name: "Creative Minimal", status: true, uses: 856 },
+  { id: "classic", name: "Classic Serif", status: true, uses: 543 },
+  { id: "tech", name: "Tech Brutalist", status: false, uses: 0 },
+];
+
 export default function AdminPanel() {
+  const [users, setUsers] = useState(INITIAL_USERS);
+  const [templates, setTemplates] = useState(TEMPLATES);
+
+  const toggleTemplate = (id: string) => {
+    setTemplates(templates.map(t => t.id === id ? { ...t, status: !t.status } : t));
+  };
+
+  const deleteUser = (id: number) => {
+    setUsers(users.filter(u => u.id !== id));
+  };
+
   return (
     <DashboardLayout>
       <div className="flex flex-col space-y-8">
@@ -77,24 +103,49 @@ export default function AdminPanel() {
           </Card>
         </div>
 
-        {/* Chart */}
-        <Card className="col-span-4">
-          <CardHeader>
-            <CardTitle>Overview</CardTitle>
-          </CardHeader>
-          <CardContent className="pl-2">
-            <div className="h-[200px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data}>
-                  <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}`} />
-                  <Tooltip cursor={{fill: 'transparent'}} />
-                  <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Chart */}
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle>Revenue Overview</CardTitle>
+            </CardHeader>
+            <CardContent className="pl-2">
+              <div className="h-[300px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data}>
+                    <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
+                    <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value}`} />
+                    <Tooltip cursor={{fill: 'transparent'}} />
+                    <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Template Management */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Template Management</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-6">
+                {templates.map((template) => (
+                  <div key={template.id} className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                      <div className="font-medium">{template.name}</div>
+                      <div className="text-xs text-muted-foreground">{template.uses} active users</div>
+                    </div>
+                    <Switch 
+                      checked={template.status} 
+                      onCheckedChange={() => toggleTemplate(template.id)}
+                    />
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
         {/* User Table */}
         <Card>
@@ -128,7 +179,20 @@ export default function AdminPanel() {
                     </TableCell>
                     <TableCell>{user.plan}</TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="sm">Edit</Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreHorizontal className="w-4 h-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem>Edit Details</DropdownMenuItem>
+                          <DropdownMenuItem>Reset Password</DropdownMenuItem>
+                          <DropdownMenuItem className="text-red-600" onClick={() => deleteUser(user.id)}>
+                            Delete User
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </TableCell>
                   </TableRow>
                 ))}
