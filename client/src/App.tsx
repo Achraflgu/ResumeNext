@@ -10,6 +10,7 @@ import Dashboard from "@/pages/dashboard";
 import BuilderPage from "@/pages/builder";
 import PortfolioPreview from "@/pages/portfolio-preview";
 import AdminPanel from "@/pages/admin";
+import ProfilePage from "@/pages/profile";
 
 function Router() {
   return (
@@ -21,6 +22,8 @@ function Router() {
       <Route path="/builder/:id" component={BuilderPage} />
       <Route path="/portfolio" component={PortfolioPreview} />
       <Route path="/admin" component={AdminPanel} />
+      <Route path="/profile" component={ProfilePage} />
+      <Route path="/settings" component={ProfilePage} />
       <Route component={NotFound} />
     </Switch>
   );

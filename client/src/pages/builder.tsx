@@ -40,10 +40,6 @@ import {
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 
 const STEPS = [
@@ -55,10 +51,20 @@ const STEPS = [
   { id: "summary", label: "Summary", icon: LayoutTemplate },
 ];
 
+const COLORS = [
+  { name: "Blue", value: "#2563EB" },
+  { name: "Green", value: "#10B981" },
+  { name: "Purple", value: "#8B5CF6" },
+  { name: "Red", value: "#EF4444" },
+  { name: "Slate", value: "#475569" },
+  { name: "Orange", value: "#F97316" },
+];
+
 export default function BuilderPage() {
   const [data, setData] = useState<CVData>(INITIAL_DATA);
   const [activeTab, setActiveTab] = useState("personal");
   const [activeTemplate, setActiveTemplate] = useState<"modern" | "minimal" | "classic">("modern");
+  const [activeColor, setActiveColor] = useState("#2563EB");
   const [isExporting, setIsExporting] = useState(false);
   const [zoom, setZoom] = useState(0.8);
   const previewRef = useRef<HTMLDivElement>(null);
@@ -244,22 +250,42 @@ export default function BuilderPage() {
                 <Palette className="w-4 h-4" /> Theme
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-56" align="end">
-              <div className="space-y-2">
-                <h4 className="font-medium leading-none text-sm text-muted-foreground mb-3">Select Template</h4>
-                {["modern", "minimal", "classic"].map((t) => (
-                  <div 
-                    key={t}
-                    className={cn(
-                      "flex items-center justify-between p-2 rounded-md cursor-pointer hover:bg-slate-100",
-                      activeTemplate === t && "bg-primary/10 text-primary"
-                    )}
-                    onClick={() => setActiveTemplate(t as any)}
-                  >
-                    <span className="capitalize">{t}</span>
-                    {activeTemplate === t && <Check className="w-4 h-4" />}
+            <PopoverContent className="w-64" align="end">
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <h4 className="font-medium leading-none text-sm text-muted-foreground mb-3">Select Template</h4>
+                  {["modern", "minimal", "classic"].map((t) => (
+                    <div 
+                      key={t}
+                      className={cn(
+                        "flex items-center justify-between p-2 rounded-md cursor-pointer hover:bg-slate-100",
+                        activeTemplate === t && "bg-primary/10 text-primary"
+                      )}
+                      onClick={() => setActiveTemplate(t as any)}
+                    >
+                      <span className="capitalize">{t}</span>
+                      {activeTemplate === t && <Check className="w-4 h-4" />}
+                    </div>
+                  ))}
+                </div>
+                
+                <div className="space-y-2 pt-2 border-t border-border">
+                  <h4 className="font-medium leading-none text-sm text-muted-foreground mb-3">Accent Color</h4>
+                  <div className="grid grid-cols-6 gap-2">
+                    {COLORS.map((c) => (
+                      <div
+                        key={c.name}
+                        className={cn(
+                          "w-6 h-6 rounded-full cursor-pointer ring-offset-2 transition-all",
+                          activeColor === c.value && "ring-2 ring-slate-900 scale-110"
+                        )}
+                        style={{ backgroundColor: c.value }}
+                        onClick={() => setActiveColor(c.value)}
+                        title={c.name}
+                      />
+                    ))}
                   </div>
-                ))}
+                </div>
               </div>
             </PopoverContent>
           </Popover>
@@ -552,7 +578,7 @@ export default function BuilderPage() {
           {/* Preview Panel */}
           <ResizablePanel defaultSize={60} className="bg-slate-100/50">
             <div className="h-full w-full overflow-auto p-10 flex justify-center items-start">
-              <CVPreview ref={previewRef} data={data} scale={zoom} template={activeTemplate} />
+              <CVPreview ref={previewRef} data={data} scale={zoom} template={activeTemplate} color={activeColor} />
             </div>
           </ResizablePanel>
         </ResizablePanelGroup>
