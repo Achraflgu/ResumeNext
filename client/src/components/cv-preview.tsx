@@ -155,6 +155,149 @@ const ModernTemplate = ({ data }: { data: CVData }) => (
   </div>
 );
 
+const MinimalTemplate = ({ data }: { data: CVData }) => (
+  <div className="h-full bg-white p-10 text-slate-900 font-sans">
+    <div className="text-center border-b border-slate-200 pb-8 mb-8">
+      <h1 className="text-3xl font-light tracking-wide uppercase mb-2">{data.personalInfo.fullName}</h1>
+      <p className="text-sm font-medium text-slate-500 tracking-widest uppercase mb-4">{data.personalInfo.role}</p>
+      <div className="flex justify-center gap-4 text-xs text-slate-500">
+        {data.personalInfo.email && <span>{data.personalInfo.email}</span>}
+        {data.personalInfo.phone && <span>• {data.personalInfo.phone}</span>}
+        {data.personalInfo.location && <span>• {data.personalInfo.location}</span>}
+      </div>
+    </div>
+
+    <div className="space-y-8">
+      {data.summary && (
+        <section>
+          <p className="text-sm leading-relaxed text-slate-600 text-justify">{data.summary}</p>
+        </section>
+      )}
+
+      {data.experience.length > 0 && (
+        <section>
+          <h3 className="text-xs font-bold uppercase tracking-widest text-slate-900 border-b border-slate-200 pb-2 mb-4">Experience</h3>
+          <div className="space-y-6">
+            {data.experience.map((exp) => (
+              <div key={exp.id} className="grid grid-cols-12 gap-4">
+                <div className="col-span-3 text-xs text-slate-500 font-medium pt-1">
+                  {exp.startDate} — {exp.current ? "Present" : exp.endDate}
+                </div>
+                <div className="col-span-9">
+                  <h4 className="text-sm font-bold text-slate-900">{exp.role}</h4>
+                  <div className="text-xs text-slate-500 mb-2">{exp.company}</div>
+                  <p className="text-xs leading-relaxed text-slate-600">{exp.description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="grid grid-cols-2 gap-8">
+        {data.education.length > 0 && (
+          <section>
+            <h3 className="text-xs font-bold uppercase tracking-widest text-slate-900 border-b border-slate-200 pb-2 mb-4">Education</h3>
+            <div className="space-y-4">
+              {data.education.map((edu) => (
+                <div key={edu.id}>
+                  <h4 className="text-sm font-bold text-slate-900">{edu.school}</h4>
+                  <div className="text-xs text-slate-500">{edu.degree} in {edu.field}</div>
+                  <div className="text-xs text-slate-400">{edu.startDate} - {edu.endDate}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {data.skills.length > 0 && (
+          <section>
+            <h3 className="text-xs font-bold uppercase tracking-widest text-slate-900 border-b border-slate-200 pb-2 mb-4">Skills</h3>
+            <div className="flex flex-wrap gap-x-4 gap-y-2">
+              {data.skills.map((skill, i) => (
+                <span key={i} className="text-xs text-slate-600">{skill}</span>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  </div>
+);
+
+const ClassicTemplate = ({ data }: { data: CVData }) => (
+  <div className="h-full bg-white p-12 text-slate-900 font-serif">
+    <div className="border-b-2 border-slate-900 pb-6 mb-8 flex justify-between items-end">
+      <div>
+        <h1 className="text-4xl font-bold mb-2">{data.personalInfo.fullName}</h1>
+        <p className="text-lg italic text-slate-600">{data.personalInfo.role}</p>
+      </div>
+      <div className="text-right text-sm text-slate-600 font-sans">
+        <div>{data.personalInfo.email}</div>
+        <div>{data.personalInfo.phone}</div>
+        <div>{data.personalInfo.location}</div>
+      </div>
+    </div>
+
+    <div className="space-y-8">
+      {data.summary && (
+        <section>
+          <h3 className="text-lg font-bold border-b border-slate-300 pb-1 mb-3 uppercase tracking-wider font-sans text-sm">Professional Profile</h3>
+          <p className="text-sm leading-relaxed text-slate-700">{data.summary}</p>
+        </section>
+      )}
+
+      {data.experience.length > 0 && (
+        <section>
+          <h3 className="text-lg font-bold border-b border-slate-300 pb-1 mb-4 uppercase tracking-wider font-sans text-sm">Experience</h3>
+          <div className="space-y-6">
+            {data.experience.map((exp) => (
+              <div key={exp.id}>
+                <div className="flex justify-between items-baseline mb-1">
+                  <h4 className="font-bold text-lg">{exp.company}</h4>
+                  <span className="text-sm text-slate-600 font-sans">{exp.startDate} - {exp.current ? "Present" : exp.endDate}</span>
+                </div>
+                <div className="text-md italic mb-2">{exp.role}</div>
+                <ul className="list-disc list-inside text-sm text-slate-700 space-y-1">
+                  {exp.description.split('.').filter(Boolean).map((sentence, i) => (
+                     <li key={i}>{sentence.trim()}.</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {data.education.length > 0 && (
+        <section>
+          <h3 className="text-lg font-bold border-b border-slate-300 pb-1 mb-4 uppercase tracking-wider font-sans text-sm">Education</h3>
+          <div className="space-y-4">
+            {data.education.map((edu) => (
+              <div key={edu.id} className="flex justify-between">
+                <div>
+                  <h4 className="font-bold">{edu.school}</h4>
+                  <div className="text-sm italic">{edu.degree}, {edu.field}</div>
+                </div>
+                <div className="text-sm text-slate-600 font-sans">{edu.startDate} - {edu.endDate}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {data.skills.length > 0 && (
+        <section>
+          <h3 className="text-lg font-bold border-b border-slate-300 pb-1 mb-4 uppercase tracking-wider font-sans text-sm">Skills</h3>
+          <p className="text-sm text-slate-700 leading-relaxed">
+            {data.skills.join(" • ")}
+          </p>
+        </section>
+      )}
+    </div>
+  </div>
+);
+
 const CVPreview = React.forwardRef<HTMLDivElement, CVPreviewProps>(
   ({ data, template = "modern", scale = 1 }, ref) => {
     return (
@@ -163,7 +306,9 @@ const CVPreview = React.forwardRef<HTMLDivElement, CVPreviewProps>(
         style={{ transform: `scale(${scale})` }}
         ref={ref}
       >
-        <ModernTemplate data={data} />
+        {template === "modern" && <ModernTemplate data={data} />}
+        {template === "minimal" && <MinimalTemplate data={data} />}
+        {template === "classic" && <ClassicTemplate data={data} />}
       </div>
     );
   }
